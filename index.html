@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bonne adresse</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bonne adresse"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="theme-color" content="#f3ead6">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ead6,#1c1912);--ink:light-dark(#1e2230,#f5eedd);--doux:light-dark(#625c4c,#c0b79f);--trait:light-dark(#d8cbad,#3d3728);--champ:light-dark(#fffdf7,#2b261b);--vif:light-dark(#0c3c8c,#9cc0ff);--sur:light-dark(#fff,#10192c);--al:light-dark(#a8321a,#ff9f86);--ok:light-dark(#1c6b3c,#7fd6a0)}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.l{max-width:640px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,input,select,textarea{font:inherit;color:inherit;min-height:46px;border:1px solid var(--trait);border-radius:12px;background:var(--champ);padding:0 14px}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45}
+textarea{width:100%;min-height:150px;padding:12px;resize:vertical}:focus-visible{outline:3px solid var(--vif);outline-offset:2px}a{color:inherit}
+h1{font-size:26px;line-height:1.1;margin:0 0 12px}h2{font-size:21px;line-height:1.15;margin:22px 0 8px}p{margin:0}.m{color:var(--doux);font-size:14px}.go{background:var(--vif);color:var(--sur);border-color:transparent;font-weight:650}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g button,.g a{padding:0 4px}.g a{display:grid;place-items:center;min-height:46px;border:1px solid var(--trait);border-radius:12px;background:var(--champ);text-decoration:none;text-align:center}
+nav{margin-bottom:14px}nav [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:650}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#q{font-size:18px;min-height:52px}
+#sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);border-radius:0;background:none;padding:10px 4px}#sug span{display:block}
+/* La plaque de rue */
+#plaque{margin:18px 0 12px;background:#0c3c8c;color:#fff;border:9px solid #1c6b3c;outline:2px solid #fff;outline-offset:-13px;border-radius:7px;padding:24px 20px 22px;text-align:center;box-shadow:0 3px 0 #0003;min-height:150px;display:grid;align-content:center;gap:6px}
+#plaque i{font-style:normal;font-size:16px}#plaque b{font-size:clamp(25px,7.6vw,42px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}#plaque span{font-size:17px}
+.gps{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.gps strong{font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#carte{height:280px;border-radius:14px;margin:14px 0 6px;background:var(--trait);z-index:0}.al{color:var(--al);font-weight:600;margin:8px 0}
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--trait);padding:9px 0}.e>button:first-child{border:0;background:none;text-align:left;padding:0;overflow-wrap:anywhere}.e small{display:block;font-size:14px;color:var(--doux)}
+.t{font-size:14px;font-weight:650;white-space:nowrap}.t.ok{color:var(--ok)}.t.no{color:var(--al)}.o{width:46px;padding:0;font-size:20px}
+progress{width:100%;height:10px;accent-color:var(--vif)}.st{display:grid;gap:8px;margin-top:10px}label.f{display:grid;gap:4px;font-size:14px;color:var(--doux)}
+dialog{width:min(560px,calc(100% - 24px));border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:16px;max-height:88dvh}dialog::backdrop{background:#0008}dialog input{width:100%}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;z-index:9}
+</style></head><body><main class="l">
+<h1>Bonne adresse</h1>
+<nav class="g" id="nav"><button data-v="une">Une adresse</button><button data-v="liste">Une liste</button><button data-v="gard">Gardées</button></nav>
+
+<section id="une">
+<div class="q"><input id="q" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Adresse ou coordonnées GPS" aria-label="Adresse ou coordonnées GPS"><button id="ici" aria-label="Trouver l’adresse où je suis">Ici</button></div>
+<div id="sug" role="status"></div>
+<div id="res" hidden><div id="plaque"><i id="num"></i><b id="rue"></b><span id="vil"></span></div>
+<p id="avis" class="al" hidden></p><p id="dep" class="m"></p>
+<div class="gps"><div><strong id="ll"></strong><p id="dms" class="m"></p></div></div>
+<div class="g"><button id="cgps">Copier le GPS</button><button id="cadr">Copier l’adresse</button><button id="gar" class="go">Garder</button></div>
+<h2>Y aller</h2><div class="g"><a id="goo" target="_blank" rel="noopener">Google Maps</a><a id="waz" target="_blank" rel="noopener">Waze</a><a id="pla" target="_blank" rel="noopener">Plans</a></div>
+<div id="carte" role="region" aria-label="Carte"></div><p class="m">Touchez la carte pour connaître l’adresse d’un autre endroit.</p></div>
+<p id="vide" class="m" style="margin-top:14px">Tapez une adresse en France, collez des coordonnées comme 48.8246, 2.3298, ou touchez « Ici » pour savoir où vous êtes.</p>
+</section>
+
+<section id="liste" hidden>
+<p>Une adresse par ligne. Pour lui donner un nom : <b>nom ; adresse</b>.</p>
+<div class="st"><textarea id="txt" aria-label="Liste d’adresses" placeholder="Point 1 ; 15 rue Henri Regnault 75014 Paris&#10;Point 2 ; 10 place de la Victoire Bordeaux"></textarea>
+<button id="fich">Importer un fichier Excel ou CSV</button><input id="file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
+<button id="conv" class="go">Trouver les coordonnées</button></div>
+<progress id="pg" hidden max="1" value="0" style="margin-top:14px"></progress><p id="bil" role="status" style="margin-top:10px"></p>
+<div id="lig"></div><div id="exp" hidden class="st"><button id="xls" class="go">Exporter en Excel</button><button id="ctx">Copier le tableau</button><p class="m">Le fichier contient les colonnes Nom, Latitude, Longitude, Ville et Adresse. Vous pouvez l’importer dans Carto Guidage.</p></div>
+</section>
+
+<section id="gard" hidden><div id="gl"></div><div id="ge" hidden class="st" style="margin-top:14px"><button id="gx" class="go">Exporter en Excel</button></div></section>
+<p class="m" style="margin-top:26px">Adresses : Base Adresse Nationale (<a href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">adresse.data.gouv.fr</a>), service de l’IGN.</p>
+</main><dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
+<script>
+{
+const API='https://data.geopf.fr/geocodage/';
+const $=i=>document.getElementById(i),lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('adr.'+k))??d}catch{return d}},ecrire=(k,v)=>{try{localStorage.setItem('adr.'+k,JSON.stringify(v))}catch{dire('Mémoire du téléphone pleine.')}};
+const el=(t,x,p={},...c)=>{const e=Object.assign(document.createElement(t),x==null?{}:{textContent:x},p);e.append(...c.filter(Boolean));return e};
+const dire=t=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(dire.t);dire.t=setTimeout(()=>m.hidden=true,3200)};
+const copier=async(t,ok)=>{try{await navigator.clipboard.writeText(t);dire(ok)}catch{const a=el('textarea',t,{readOnly:true});$('dlg').replaceChildren(el('p','Sélectionnez puis copiez ce texte :'),a,bt('Fermer',()=>$('dlg').close()));$('dlg').showModal();a.select()}};
+const bt=(t,f,p={})=>{const b=el('button',t,p);b.onclick=f;return b};
+let garde=lire('garde',[]),cour=null,lignes=[],num=0;
+// --- Service
+async function api(q){const c=new AbortController,t=setTimeout(()=>c.abort(),12000);let r;
+ try{r=await fetch(API+q,{signal:c.signal})}catch{throw Error('Pas de réponse. Vérifiez la connexion.')}finally{clearTimeout(t)}
+ if(r.status===429){const e=Error('Trop de demandes. Réessayez dans un instant.');e.att=1;throw e}if(!r.ok)throw Error('Le service a répondu par une erreur ('+r.status+').');
+ return((await r.json()).features||[]).map(f=>{const p=f.properties||{},[x,y]=f.geometry.coordinates;return{lat:+y,lng:+x,lab:String(p.label||p.name||''),nom:String(p.name||''),n:String(p.housenumber||''),rue:String(p.street||p.name||''),cp:String(p.postcode||''),v:String(p.city||''),ctx:String(p.context||''),q:String(p.district||''),ty:String(p.type||''),sc:+p.score||0,dist:p.distance}})}
+const propre=s=>s.replace(/[\r\n\t]+/g,' ').replace(/^[^\p{L}\p{N}]+/u,'').trim().slice(0,200);
+const chercher=(s,n,auto)=>{const q=propre(s);return q.length<3?Promise.resolve([]):api('search?q='+encodeURIComponent(q)+'&limit='+n+'&autocomplete='+(auto?1:0))};
+const inverse=(lat,lng)=>api('reverse?limit=1&lat='+lat.toFixed(6)+'&lon='+lng.toFixed(6));
+// 48.82, 2.32 | 48,82 2,32 | 48°49'28"N 2°19'47"E
+function gps(s){s=s.trim();let m=/^(-?\d{1,2}[.,]\d+)\s*(?:[,;]\s*|\s+)(-?\d{1,3}[.,]\d+)$/.exec(s);let a,b;if(m){a=+m[1].replace(',','.');b=+m[2].replace(',','.')}
+ else{const R=/(\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(?:([\d.,]+)\s*(?:"|”|″|''))?\s*([NSEOW])/gi,L=[...s.matchAll(R)];if(L.length!==2)return null;[a,b]=L.map(x=>(+x[1]+x[2]/60+(parseFloat((x[3]||'0').replace(',','.'))/3600))*(/[SOW]/i.test(x[4])?-1:1))}
+ return Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lng:b}:null}
+const six=v=>v.toFixed(6),ll=p=>six(p.lat)+', '+six(p.lng);
+const dms=(v,a,b)=>{let s=Math.round(Math.abs(v)*36000)/10,d=s/3600|0;s-=d*3600;const m=s/60|0;s-=m*60;return d+'° '+m+'′ '+s.toLocaleString('fr-FR',{maximumFractionDigits:1})+'″ '+(v<0?b:a)};
+// --- Une adresse
+function vue(v){for(const s of['une','liste','gard'])$(s).hidden=s!==v;for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='gard')gardees();if(v==='une'&&carte)setTimeout(()=>carte.invalidateSize(),50)}
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(v)vue(v)};
+const demandeNum=s=>/^\s*\d+/.test(s||'');
+function montrer(a,saisie,avis,bouge=true){cour=a;$('sug').replaceChildren();$('vide').hidden=true;$('res').hidden=false;
+ const loc=a.ty==='municipality';$('num').textContent=a.lab?(a.n?'N° '+a.n:loc?'Commune':a.ty==='locality'?'Lieu-dit':''):'Point GPS';$('rue').textContent=a.lab?(loc?a.v||a.nom:a.rue||a.nom):'Pas d’adresse ici';$('vil').textContent=[a.cp,a.v].filter(Boolean).join(' ');
+ const t=avis||(a.ty!=='housenumber'&&demandeNum(saisie)&&a.lab?(loc?'Rue introuvable : le point est au centre de la commune.':'Numéro introuvable : le point est placé sur la rue, pas devant la porte.'):'');$('avis').textContent=t;$('avis').hidden=!t;
+ $('dep').textContent=[a.q,a.ctx.split(', ').slice(1).join(', ')].filter(Boolean).join(' · ');$('ll').textContent=ll(a);$('dms').textContent=dms(a.lat,'N','S')+'  '+dms(a.lng,'E','O');
+ const c=six(a.lat)+','+six(a.lng);$('goo').href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+c;$('waz').href='https://waze.com/ul?navigate=yes&ll='+c;$('pla').href='https://maps.apple.com/?dirflg=d&daddr='+c;
+ $('gar').textContent=garde.some(g=>ll(g)===ll(a))?'Gardée':'Garder';dessiner(a,bouge)}
+async function depuis(lat,lng,src,bouge){const k=++num;$('sug').replaceChildren(el('p','Recherche de l’adresse…',{className:'m',style:'padding:10px 4px'}));
+ try{const[a]=await inverse(lat,lng);if(k!==num)return;
+  if(!a)return montrer({lat,lng,lab:'',nom:'',n:'',rue:'',cp:'',v:'',ctx:'',q:'',ty:''},'','Aucune adresse française connue à cet endroit.',bouge);
+  const d=Math.round(a.dist||0);montrer({...a,lat,lng},'',d>30?'Adresse la plus proche, à '+d+' m du point.':src||'',bouge)}
+ catch(e){if(k===num)$('sug').replaceChildren(el('p',e.message,{className:'al'}))}}
+let min;$('q').oninput=()=>{clearTimeout(min);const s=$('q').value,k=++num;if(propre(s).length<3&&!gps(s))return $('sug').replaceChildren();min=setTimeout(()=>proposer(s,k),220)};
+async function proposer(s,k,direct){const p=gps(s);if(p)return depuis(p.lat,p.lng,'',true);
+ try{const L=await chercher(s,6,true);if(k!==num)return;if(direct&&L[0]){$('q').blur();return montrer(L[0],s)}
+  if(!L.length)$('res').hidden=true;
+  $('sug').replaceChildren(...(L.length?L.map(a=>{const b=bt(null,()=>{$('q').value=a.lab;$('q').blur();num++;montrer(a,s)});b.append(el('span',a.nom||a.lab),el('span',[a.cp,a.v].filter(Boolean).join(' '),{className:'m'}));return b}):[el('p','Aucune adresse trouvée. Ajoutez la ville ou le code postal.',{className:'m',style:'padding:10px 4px'})]))}
+ catch(e){if(k===num)$('sug').replaceChildren(el('p',e.message,{className:'al'}))}}
+$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(min);proposer($('q').value,++num,true)}};
+$('ici').onclick=()=>{if(!navigator.geolocation)return dire('Localisation indisponible sur cet appareil.');$('ici').disabled=true;$('ici').textContent='…';const fin=()=>{$('ici').disabled=false;$('ici').textContent='Ici'};
+ navigator.geolocation.getCurrentPosition(p=>{fin();$('q').value='';const r=Math.round(p.coords.accuracy);depuis(p.coords.latitude,p.coords.longitude,r>50?'Position précise à '+r+' m près seulement.':'',true)},e=>{fin();dire(e.code===1?'Autorisez la localisation pour ce site dans les réglages.':'Position introuvable. Réessayez dehors ou près d’une fenêtre.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('cgps').onclick=()=>copier(ll(cour),'Coordonnées copiées');$('cadr').onclick=()=>cour.lab?copier(cour.lab,'Adresse copiée'):dire('Pas d’adresse à cet endroit.');
+$('gar').onclick=()=>{if(garde.some(g=>ll(g)===ll(cour)))return vue('gard');const i=el('input',null,{id:'nomg',value:'',placeholder:cour.nom||ll(cour)});i.setAttribute('aria-label','Nom');const a=cour,ok=()=>{garde.push({...a,titre:i.value.trim()||a.nom||ll(a)});ecrire('garde',garde);$('dlg').close();$('gar').textContent='Gardée';dire('Adresse gardée')};i.onkeydown=e=>{if(e.key==='Enter')ok()};
+ $('dlg').replaceChildren(el('h2','Lui donner un nom ?',{style:'margin-top:0'}),i,el('div',null,{className:'g',style:'grid-template-columns:1fr 1fr;margin-top:12px'},bt('Annuler',()=>$('dlg').close()),bt('Garder',ok,{className:'go'})));$('dlg').showModal()};
+// --- Carte et outils chargés au besoin
+const script=(src,css)=>script[src]??=new Promise((ok,ko)=>{if(css)document.head.append(el('link',null,{rel:'stylesheet',href:css}));document.head.append(el('script',null,{src,onload:ok,onerror:()=>{delete script[src];ko(Error('Chargement impossible. Vérifiez la connexion.'))}}))});
+let carte,rep;
+async function dessiner(a,bouge){try{await script('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css')}catch{return $('carte').textContent=''}
+ if(cour!==a)return;const p=[a.lat,a.lng];
+ if(!carte){carte=L.map('carte',{scrollWheelZoom:false}).setView(p,17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(carte);rep=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#0c3c8c',fillOpacity:1}).addTo(carte);carte.on('click',e=>{const q=e.latlng.wrap();$('q').value='';depuis(q.lat,q.lng,'',false)})}
+ rep.setLatLng(p);carte.invalidateSize();if(bouge)carte.setView(p,a.ty==='municipality'?13:17)}
+// --- Une liste
+const etat=l=>l.at==='err'?['Erreur','no']:!l.a?['Introuvable','no']:l.a.sc>=.7&&(l.a.ty==='housenumber'||!demandeNum(l.q))||l.main?['Trouvée','ok']:['À vérifier','no'];
+function decouper(t){return t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map((s,i)=>{const m=/^([^;\t]*)[;\t]\s*(.+)$/.exec(s);return{t:(m?m[1].trim():'')||'',q:(m?m[2]:s).replace(/[;\t]+/g,' ').trim(),i:i+1}})}
+$('txt').value=lire('txt','');$('txt').oninput=()=>ecrire('txt',$('txt').value);
+$('conv').onclick=async()=>{const L=decouper($('txt').value);if(!L.length)return dire('Collez d’abord vos adresses.');if(L.length>2000)return dire('2 000 adresses au maximum à la fois.');
+ lignes=L;$('conv').disabled=true;$('exp').hidden=true;$('lig').replaceChildren();const pg=$('pg');pg.hidden=false;pg.max=L.length;pg.value=0;let n=0,f=0;
+ const un=async l=>{for(let e=0;e<3;e++)try{const p=gps(l.q);l.a=(p?(await inverse(p.lat,p.lng)).map(a=>({...a,...p,sc:1,ty:'housenumber'})):await chercher(l.q,1,false))[0]||null;l.at='';return}catch(x){l.at='err';l.er=x.message;await new Promise(r=>setTimeout(r,x.att?1500:600))}};
+ await Promise.all(Array.from({length:4},async()=>{while(n<L.length){const l=L[n++];await un(l);pg.value=++f;$('bil').textContent=f+' sur '+L.length}}));
+ pg.hidden=true;$('conv').disabled=false;tableau()};
+function tableau(){const nb=s=>lignes.filter(l=>etat(l)[0]===s).length,v=nb('À vérifier'),k=nb('Introuvable')+nb('Erreur'),o=lignes.length-v-k;
+ $('bil').textContent=o+' trouvée'+(o>1?'s':'')+(v?', '+v+' à vérifier':'')+(k?', '+k+' sans résultat':'')+'.'+(v+k?' Touchez une ligne pour la corriger.':'');
+ $('lig').replaceChildren(...lignes.map(l=>{const[t,c]=etat(l),b=bt(null,()=>corriger(l));b.append(el('span',l.t||l.q),el('small',l.a?l.a.lab+' ('+ll(l.a)+')':l.at==='err'?l.er:l.t?l.q:'Aucune adresse correspondante'));return el('div',null,{className:'e'},b,el('span',t,{className:'t '+c}))}));$('exp').hidden=!lignes.some(l=>l.a)}
+function corriger(l){const d=$('dlg'),i=el('input',null,{id:'cor',value:l.q}),r=el('div',null,{id:'sug2'});i.setAttribute('aria-label','Adresse à corriger');let k=0,tm;
+ const go=async()=>{const z=++k;try{const L=await chercher(i.value,5,true);if(z!==k)return;r.replaceChildren(...(L.length?L.map(a=>bt(a.lab,()=>{l.a=a;l.at='';l.main=true;d.close();tableau()},{style:'display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px'})):[el('p','Aucune adresse trouvée.',{className:'m',style:'margin-top:8px'})]))}catch(e){if(z===k)r.replaceChildren(el('p',e.message,{className:'al'}))}};
+ i.oninput=()=>{clearTimeout(tm);tm=setTimeout(go,250)};d.replaceChildren(el('h2',l.t||'Corriger l’adresse',{style:'margin-top:0'}),i,r,el('div',null,{className:'g',style:'grid-template-columns:1fr 1fr;margin-top:14px'},bt('Fermer',()=>d.close()),l.a?bt('Voir sur la carte',()=>{d.close();vue('une');$('q').value=l.a.lab;montrer(l.a,l.q);scrollTo(0,0)}):null));d.showModal();go()}
+const XL='https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',TETE=['Nom','Latitude','Longitude','Ville','Adresse'];
+const rangs=L=>L.map((l,i)=>[l.t||l.a.nom||'Point '+(i+1),+six(l.a.lat),+six(l.a.lng),l.a.v,l.a.lab]);
+async function excel(R,nom){try{await script(XL);const w=XLSX.utils.book_new(),s=XLSX.utils.aoa_to_sheet([TETE,...R]);s['!cols']=[24,12,12,22,46].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,s,'Adresses');XLSX.writeFile(w,nom)}catch(e){dire(e.message)}}
+// Carto Guidage associe les points deux par deux : une ligne manquante décalerait tout
+function pret(f){const ko=lignes.filter(l=>!l.a).length,v=lignes.filter(l=>etat(l)[0]==='À vérifier').length;if(!ko&&!v)return f();const d=$('dlg');
+ d.replaceChildren(el('h2','Avant d’exporter',{style:'margin-top:0'}),el('p',[ko?ko+' adresse'+(ko>1?'s':'')+' sans résultat ne ser'+(ko>1?'ont':'a')+' pas dans le fichier. Carto Guidage associe les points deux par deux : les paires suivantes seraient décalées.':'',v?v+' adresse'+(v>1?'s sont':' est')+' à vérifier.':''].filter(Boolean).join(' ')),el('div',null,{className:'g',style:'grid-template-columns:1fr 1fr;margin-top:14px'},bt('Corriger d’abord',()=>d.close(),{className:'go'}),bt('Exporter quand même',()=>{d.close();f()})));d.showModal()}
+$('xls').onclick=()=>pret(()=>excel(rangs(lignes.filter(l=>l.a)),'adresses.xlsx'));
+$('ctx').onclick=()=>pret(()=>copier([TETE,...rangs(lignes.filter(l=>l.a))].map(r=>r.join('\t')).join('\n'),'Tableau copié'));
+$('fich').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;try{await script(XL);
+  const w=/\.csv$/i.test(f.name)?XLSX.read(await texte(f),{type:'string',raw:true}):XLSX.read(await f.arrayBuffer());const R=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()));if(R.length<2)return dire('Ce fichier ne contient pas de lignes à lire.');colonnes(R)}catch(e){dire(e.message?.startsWith('Chargement')?e.message:'Fichier illisible.')}};
+const texte=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}};
+function colonnes(R){const H=R[0].map((h,i)=>String(h).trim()||'Colonne '+(i+1)),dev=re=>H.findIndex(h=>re.test(nz(h))),d=$('dlg');
+ const S=[['Nom du point',dev(/^(nom|name|point|site|libelle|client)/)],['Adresse',dev(/adresse|address|rue|voie/)],['Code postal (si séparé)',dev(/postal|^cp$/)],['Ville (si séparée)',dev(/ville|commune|city/)]].map(([t,v],i)=>{const s=el('select',null,{id:'c'+i},el('option','Aucune',{value:-1}),...H.map((h,j)=>el('option',h,{value:j})));s.value=v;return[t,s]});
+ d.replaceChildren(el('h2','Quelles colonnes utiliser ?',{style:'margin-top:0'}),el('div',null,{className:'st'},...S.map(([t,s])=>el('label',t,{className:'f'},s)),bt('Remplir la liste',()=>{const[n,...A]=S.map(x=>+x[1].value);if(A[0]<0)return dire('Choisissez la colonne Adresse.');const c=(r,i)=>i<0?'':String(r[i]??'').replace(/[;\s]+/g,' ').trim();
+  $('txt').value=R.slice(1).map(r=>{const a=A.map(i=>c(r,i)).filter(Boolean).join(' '),t=c(r,n);return a?(t?t+' ; ':'')+a:''}).filter(Boolean).join('\n');ecrire('txt',$('txt').value);d.close();dire('Liste remplie. Touchez « Trouver les coordonnées ».')},{className:'go'}),bt('Annuler',()=>d.close())));d.showModal()}
+const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// --- Gardées
+function gardees(){$('ge').hidden=!garde.length;$('gl').replaceChildren(...(garde.length?garde.map((g,i)=>{const b=bt(null,()=>{vue('une');$('q').value=g.lab;montrer(g,'');scrollTo(0,0)});b.append(el('span',g.titre),el('small',g.lab||ll(g)));const x=bt('×',()=>{garde.splice(i,1);ecrire('garde',garde);gardees()},{className:'o'});x.setAttribute('aria-label','Retirer '+g.titre);return el('div',null,{className:'e'},b,x)}):[el('p','Aucune adresse gardée. Cherchez-en une, puis touchez « Garder ».',{className:'m'})]))}
+$('gx').onclick=()=>excel(rangs(garde.map(g=>({t:g.titre,a:g}))),'adresses-gardees.xlsx');
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+vue('une');
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
